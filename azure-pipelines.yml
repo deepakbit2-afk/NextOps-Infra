@@ -6,7 +6,7 @@ pool:
 
 stages:
   - stage: Install
-    displayName: 'Installing stage .....'
+    displayName: 'Install'
     jobs:
       - job: Terraform
         steps:
@@ -15,7 +15,7 @@ stages:
               terraformVersion: 'latest'
 
   - stage: init
-    displayName: 'initializing...'
+    displayName: init
     jobs:
       - job: 
         steps:
