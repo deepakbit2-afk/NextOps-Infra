@@ -1,63 +1,31 @@
-  trigger:
-    - main 
-  pool:
-   name: Default
-  stages:
-    - stage: Install
-      displayName: Installing stage .....
-      jobs:
-        - job: Terraform
-          steps:
+trigger:
+  - main
+
+pool:
+  name: Default
+
+stages:
+  - stage: Install
+    displayName: 'Installing stage .....'
+    jobs:
+      - job: Terraform
+        steps:
           - task: TerraformInstaller@1
             inputs:
               terraformVersion: 'latest'
-              
-     
-        
-         
-              
-            
-      
-    
 
-            
-       
-    
-              
-                
-              
-              
-          
-          
-
-       
-        
-      
-    
-
-          
-        
-          
-          
-            
-      
-
-
-    
-
-            
-        
-     
-              
-     
-
- 
-
-
-
-              
-      
-
-
-
-
+  - stage: init
+    displayName: 'initializing...'
+    jobs:
+      - job: terraform
+        steps:
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              backendServiceArm: 'sc_nextops_infra'
+              backendAzureRmResourceGroupName: 'rg_nextops_infra'
+              backendAzureRmStorageAccountName: 'nextopinfra'
+              backendAzureRmContainerName: 'nextops-container'
+              backendAzureRmKey: 'terraform.tfstate'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
