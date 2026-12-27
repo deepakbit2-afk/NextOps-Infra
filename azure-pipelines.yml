@@ -1,5 +1,4 @@
-trigger:
-  - none
+trigger: none
 
 pool:
   name: Default
@@ -12,17 +11,21 @@ stages:
         displayName: 'Install Terraform'
         steps:
           - task: TerraformInstaller@1
-            displayName: 'Install Terraform (latest)'
+            displayName: 'Install Terraform'
             inputs:
               terraformVersion: 'latest'
 
   - stage: Validate_Plan_Artifact
     displayName: 'Init, Validate, Plan & Publish Artifact'
-    dependsOn: Install
     jobs:
       - job: TerraformCI
         displayName: 'Terraform CI'
         steps:
+          - task: TerraformInstaller@1
+            displayName: 'Install Terraform'
+            inputs:
+              terraformVersion: 'latest'
+
           - task: TerraformTask@5
             displayName: 'Terraform Init'
             inputs:
