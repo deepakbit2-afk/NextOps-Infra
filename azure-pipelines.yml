@@ -1,7 +1,7 @@
   trigger:
     - main 
   pool:
-   name: NextOps-Infra
+   name: Default
   stages:
     - stage: Install
       displayName: Installing stage .....
@@ -11,8 +11,7 @@
           - task: TerraformInstaller@1
             inputs:
               terraformVersion: 'latest'
-    - stage: validate
-      displayName: validation
+              
      
         
          
