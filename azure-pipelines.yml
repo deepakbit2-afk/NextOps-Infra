@@ -11,23 +11,15 @@
           - task: TerraformInstaller@1
             inputs:
               terraformVersion: 'latest'
-    - stage: validating
-      displayName: terraform plan ......
-      jobs:
-        - job : validating 
-          steps:
-          - task: TerraformTask@5
-            inputs:
-              provider: 'azurerm'
-              command: 'validate'
-              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
-    - stage: plan
-      displayName:  terraform plan 
-      jobs:
-        - job: 
-          steps:
-          
+    - stage: validate
+      displayName: validation
+     
+        
+         
+              
             
+      
+    
 
             
        
