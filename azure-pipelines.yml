@@ -17,7 +17,7 @@ stages:
   - stage: init
     displayName: 'initializing...'
     jobs:
-      - job: terraform
+      - job: 
         steps:
           - task: TerraformTask@5
             inputs:
@@ -29,3 +29,10 @@ stages:
               backendAzureRmContainerName: 'nextops-container'
               backendAzureRmKey: 'terraform.tfstate'
               workingDirectory: '$(System.DefaultWorkingDirectory)'
+      - job: 
+        steps:
+            - task: TerraformTask@5
+              inputs:
+                provider: 'azurerm'
+                command: 'validate'
+                workingDirectory: '$(System.DefaultWorkingDirectory)/module'
