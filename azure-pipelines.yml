@@ -4,9 +4,6 @@ trigger:
 pool:
   name: Default
 
-variables:
-  tfWorkingDir: '$(System.DefaultWorkingDirectory)/parent'
-
 stages:
   - stage: Install
     displayName: 'Install Terraform'
@@ -36,14 +33,14 @@ stages:
               backendAzureRmStorageAccountName: 'nextopinfra'
               backendAzureRmContainerName: 'nextops-container'
               backendAzureRmKey: 'terraform.tfstate'
-              workingDirectory: '$(tfWorkingDir)'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
 
           - task: TerraformTask@5
             displayName: 'Terraform Validate'
             inputs:
               provider: 'azurerm'
               command: 'validate'
-              workingDirectory: '$(tfWorkingDir)'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
 
           - task: TerraformTask@5
             displayName: 'Terraform Plan'
@@ -51,8 +48,14 @@ stages:
               provider: 'azurerm'
               command: 'plan'
               environmentServiceNameAzureRM: 'sc_nextops_infra'
-              commandOptions: '-var-file=terraform.tfvars -out=$(Build.ArtifactStagingDirectory)/tfplan'
-              workingDirectory: '$(tfWorkingDir)'
+              commandOptions: '-var-file=terraform.tfvars -out="$(Build.ArtifactStagingDirectory)/tfplan"'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
+
+          - task: CmdLine@2
+            displayName: 'Save Readable Plan Output'
+            inputs:
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
+              script: 'terraform show -no-color "$(Build.ArtifactStagingDirectory)/tfplan" > "$(Build.ArtifactStagingDirectory)/tfplan.txt"'
 
           - task: PublishPipelineArtifact@1
             displayName: 'Publish Terraform Plan Artifact'
