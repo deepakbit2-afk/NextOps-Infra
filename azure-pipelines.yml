@@ -28,4 +28,4 @@ stages:
               backendAzureRmStorageAccountName: 'nextopinfra'
               backendAzureRmContainerName: 'nextops-container'
               backendAzureRmKey: 'terraform.tfstate'
-              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
+              workingDirectory: '$(System.DefaultWorkingDirectory)'
