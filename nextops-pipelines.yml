@@ -38,6 +38,8 @@ stages:
               buildType: 'current'
               artifactName: 'infra'
               targetPath: '$(Pipeline.Workspace)/parent'
+        
+          
 
                 
              
