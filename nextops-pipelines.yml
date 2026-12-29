@@ -33,22 +33,28 @@ stages:
               backendAzureRmStorageAccountName: 'nextopinfra'
               backendAzureRmContainerName: 'nextops-container'
               backendAzureRmKey: 'terraform.tfstate'
+        
   - stage: Download
-    displayName: 'Download Terraform Artifact'
-    jobs:
-    - job: DownloadArtifact
-      steps:
-        - task: DownloadPipelineArtifact@2
-          displayName: 'Download Terraform Plan'
-          inputs:
-            buildType: 'current'
-            artifactName: 'terraform-plan'
-            targetPath: '$(Pipeline.Workspace)'
-
-        - powershell: |
+    displayName: 'Download the artifact'
+    jobs: 
+     - job: 
+       steps:
+       - task: DownloadPipelineArtifact@2
+         inputs:
+           buildType: 'specific'
+           project: '125aa678-38b5-4b8b-8555-c72c26560183'
+           definition: '4'
+           buildVersionToDownload: 'latest'
+           artifactName: 'terraform-plan'
+           targetPath: '$(Pipeline.Workspace)'
+       - powershell: |
             Write-Host "Download Path: $(Pipeline.Workspace)"
             Get-ChildItem "$(Pipeline.Workspace)"
-          displayName: 'Verify Downloaded Files'
+            displayName: 'Verify Downloaded Files'
+      
+
+     
+    
         
           
 
