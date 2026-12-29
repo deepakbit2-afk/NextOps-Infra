@@ -15,7 +15,7 @@ stages:
          - task: TerraformInstaller@1
            inputs:
              terraformVersion: 'latest'
-           displayName: Installing
+           displayName: Installing_terraform
   - stage:
     jobs:
       - job: 
