@@ -1,14 +1,14 @@
 resource_group_details = {
   "dev" = {
     name     = "dev"
-    location = "eastus"
+    location = "japanwest"
   }
 }
 
 virtual_network_details = {
   "dev" = {
     name                = "dev-vnet"
-    location            = "eastus"
+    location            = "japanwest"
     resource_group_name = "dev"
     address_space       = ["10.0.0.0/16"]
   }
@@ -27,7 +27,7 @@ public_ip_details = {
   "dev" = {
     name                = "dev-pip"
     resource_group_name = "dev"
-    location            = "eastus"
+    location            = "japanwest"
     allocation_method   = "Static"
   }
 }
@@ -35,7 +35,7 @@ public_ip_details = {
 nsg_details = {
   "dev" = {
     name                = "dev-nsg"
-    location            = "eastus"
+    location            = "japanwest"
     resource_group_name = "dev"
   }
 }
@@ -72,7 +72,7 @@ nsg_rule_details = {
 nic_details = {
   "dev" = {
     name                = "dev-nic"
-    location            = "eastus"
+    location            = "japanwest"
     resource_group_name = "dev"
     ip_configuration = {
       name                          = "internal"
@@ -85,7 +85,7 @@ linux_vm_details = {
   "dev" = {
     name                            = "dev-linux-vm"
     resource_group_name             = "dev"
-    location                        = "eastus"
+    location                        = "japanwest"
     size                            = "Standard_D2s_v3"
     admin_username                  = "azureuser"
     admin_password                  = "P@ssword1234!" # Replace before apply
