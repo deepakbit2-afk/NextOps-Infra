@@ -1,4 +1,6 @@
 trigger: none
+# - main
+# - feature 
 
 pool:
   name: Default
@@ -194,3 +196,4 @@ stages:
               targetPath: '$(Build.ArtifactStagingDirectory)/final'
               artifact: 'terraform-plan'
               publishLocation: 'pipeline'
+###########################################################################################
