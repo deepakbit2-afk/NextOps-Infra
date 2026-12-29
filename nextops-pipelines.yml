@@ -45,7 +45,7 @@ stages:
            project: '125aa678-38b5-4b8b-8555-c72c26560183'
            definition: '4'
            buildVersionToDownload: 'latest'
-           artifactName: 'terraform-plan'
+           artifactName: 'tfplan'
            targetPath: '$(Pipeline.Workspace)'
        - powershell: |
             Write-Host "Download Path: $(Pipeline.Workspace)"
