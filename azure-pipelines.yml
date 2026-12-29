@@ -1,13 +1,48 @@
 trigger: none
-# - main
-# - feature 
 
 pool:
   name: Default
 
-variables:
-  terraformVersion: '1.17.3'
-  workingDir: '$(System.DefaultWorkingDirectory)/parent'
+parameters:
+  - name: terraformVersion
+    displayName: 'Terraform Version'
+    type: string
+    default: '1.17.3'
+
+  - name: workingDir
+    displayName: 'Terraform Working Directory'
+    type: string
+    default: '$(System.DefaultWorkingDirectory)/parent'
+
+  - name: varFile
+    displayName: 'Terraform Variables File'
+    type: string
+    default: 'terraform.tfvars'
+
+  - name: serviceConnection
+    displayName: 'Azure Service Connection'
+    type: string
+    default: 'sc_nextops_infra'
+
+  - name: backendResourceGroup
+    displayName: 'Backend Resource Group'
+    type: string
+    default: 'rg_nextops_infra'
+
+  - name: backendStorageAccount
+    displayName: 'Backend Storage Account'
+    type: string
+    default: 'nextopinfra'
+
+  - name: backendContainer
+    displayName: 'Backend Container Name'
+    type: string
+    default: 'nextops-container'
+
+  - name: backendKey
+    displayName: 'Backend State Key'
+    type: string
+    default: 'terraform.tfstate'
 
 stages:
 
@@ -20,15 +55,13 @@ stages:
     jobs:
       - job: InstallTerraform
         steps:
-
           - task: TerraformInstaller@1
             displayName: 'Install Terraform'
             inputs:
-              terraformVersion: '$(terraformVersion)'
+              terraformVersion: '${{ parameters.terraformVersion }}'
 
           - powershell: terraform --version
             displayName: 'Check Terraform Version'
-
 
   # ==========================================
   # STAGE 2 - TERRAFORM INITIALIZATION
@@ -39,23 +72,21 @@ stages:
     jobs:
       - job: TerraformInit
         steps:
-
           - task: TerraformInstaller@1
             inputs:
-              terraformVersion: '$(terraformVersion)'
+              terraformVersion: '${{ parameters.terraformVersion }}'
 
           - task: TerraformTask@5
             displayName: 'Terraform Init'
             inputs:
               provider: 'azurerm'
               command: 'init'
-              backendServiceArm: 'sc_nextops_infra'
-              backendAzureRmResourceGroupName: 'rg_nextops_infra'
-              backendAzureRmStorageAccountName: 'nextopinfra'
-              backendAzureRmContainerName: 'nextops-container'
-              backendAzureRmKey: 'terraform.tfstate'
-              workingDirectory: '$(workingDir)'
-
+              backendServiceArm: '${{ parameters.serviceConnection }}'
+              backendAzureRmResourceGroupName: '${{ parameters.backendResourceGroup }}'
+              backendAzureRmStorageAccountName: '${{ parameters.backendStorageAccount }}'
+              backendAzureRmContainerName: '${{ parameters.backendContainer }}'
+              backendAzureRmKey: '${{ parameters.backendKey }}'
+              workingDirectory: '${{ parameters.workingDir }}'
 
   # ==========================================
   # STAGE 3 - TERRAFORM VALIDATION
@@ -66,13 +97,12 @@ stages:
     jobs:
       - job: TerraformValidate
         steps:
-
           - task: TerraformInstaller@1
             inputs:
-              terraformVersion: '$(terraformVersion)'
+              terraformVersion: '${{ parameters.terraformVersion }}'
 
           - powershell: terraform init -backend=false
-            workingDirectory: '$(workingDir)'
+            workingDirectory: '${{ parameters.workingDir }}'
             displayName: 'Initialize Providers and Modules'
 
           - task: TerraformTask@5
@@ -80,8 +110,7 @@ stages:
             inputs:
               provider: 'azurerm'
               command: 'validate'
-              workingDirectory: '$(workingDir)'
-
+              workingDirectory: '${{ parameters.workingDir }}'
 
   # ==========================================
   # STAGE 4 - TERRAFORM PLAN
@@ -92,31 +121,30 @@ stages:
     jobs:
       - job: TerraformPlan
         steps:
-
           - task: TerraformInstaller@1
             inputs:
-              terraformVersion: '$(terraformVersion)'
+              terraformVersion: '${{ parameters.terraformVersion }}'
 
           - task: TerraformTask@5
             displayName: 'Terraform Init'
             inputs:
               provider: 'azurerm'
               command: 'init'
-              backendServiceArm: 'sc_nextops_infra'
-              backendAzureRmResourceGroupName: 'rg_nextops_infra'
-              backendAzureRmStorageAccountName: 'nextopinfra'
-              backendAzureRmContainerName: 'nextops-container'
-              backendAzureRmKey: 'terraform.tfstate'
-              workingDirectory: '$(workingDir)'
+              backendServiceArm: '${{ parameters.serviceConnection }}'
+              backendAzureRmResourceGroupName: '${{ parameters.backendResourceGroup }}'
+              backendAzureRmStorageAccountName: '${{ parameters.backendStorageAccount }}'
+              backendAzureRmContainerName: '${{ parameters.backendContainer }}'
+              backendAzureRmKey: '${{ parameters.backendKey }}'
+              workingDirectory: '${{ parameters.workingDir }}'
 
           - task: TerraformTask@5
             displayName: 'Terraform Plan'
             inputs:
               provider: 'azurerm'
               command: 'plan'
-              environmentServiceNameAzureRM: 'sc_nextops_infra'
-              commandOptions: '-var-file=terraform.tfvars -out="$(Build.ArtifactStagingDirectory)/tfplan"'
-              workingDirectory: '$(workingDir)'
+              environmentServiceNameAzureRM: '${{ parameters.serviceConnection }}'
+              commandOptions: '-var-file=${{ parameters.varFile }} -out="$(Build.ArtifactStagingDirectory)/tfplan"'
+              workingDirectory: '${{ parameters.workingDir }}'
 
           - task: PublishPipelineArtifact@1
             displayName: 'Transfer Binary Plan'
@@ -124,7 +152,6 @@ stages:
               targetPath: '$(Build.ArtifactStagingDirectory)/tfplan'
               artifact: 'binary-plan'
               publishLocation: 'pipeline'
-
 
   # ==========================================
   # STAGE 5 - GENERATE READABLE PLAN
@@ -135,10 +162,9 @@ stages:
     jobs:
       - job: GenerateReadablePlan
         steps:
-
           - task: TerraformInstaller@1
             inputs:
-              terraformVersion: '$(terraformVersion)'
+              terraformVersion: '${{ parameters.terraformVersion }}'
 
           - task: DownloadPipelineArtifact@2
             displayName: 'Download Binary Plan'
@@ -148,13 +174,13 @@ stages:
               targetPath: '$(Build.ArtifactStagingDirectory)'
 
           - powershell: terraform init -backend=false
-            workingDirectory: '$(workingDir)'
+            workingDirectory: '${{ parameters.workingDir }}'
             displayName: 'Initialize Providers'
 
           - task: CmdLine@2
             displayName: 'Save Readable Plan Output'
             inputs:
-              workingDirectory: '$(workingDir)'
+              workingDirectory: '${{ parameters.workingDir }}'
               script: |
                 terraform show -no-color "$(Build.ArtifactStagingDirectory)/tfplan" > "$(Build.ArtifactStagingDirectory)/tfplan.txt"
 
@@ -165,7 +191,6 @@ stages:
               artifact: 'readable-plan'
               publishLocation: 'pipeline'
 
-
   # ==========================================
   # STAGE 6 - PUBLISH FINAL ARTIFACT
   # ==========================================
@@ -175,7 +200,6 @@ stages:
     jobs:
       - job: PublishArtifact
         steps:
-
           - task: DownloadPipelineArtifact@2
             displayName: 'Download Binary Plan'
             inputs:
@@ -196,4 +220,3 @@ stages:
               targetPath: '$(Build.ArtifactStagingDirectory)/final'
               artifact: 'terraform-plan'
               publishLocation: 'pipeline'
-###########################################################################################
