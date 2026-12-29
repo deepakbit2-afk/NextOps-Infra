@@ -45,7 +45,7 @@ stages:
             project: '125aa678-38b5-4b8b-8555-c72c26560183'
             definition: '3'
             buildVersionToDownload: 'specific'
-            pipelineId: '#20261229.1'
+            pipelineId: '20261229.1'
             artifactName: 'terraform-plan'
             targetPath: '$(Pipeline.Workspace)'
         - powershell: |
