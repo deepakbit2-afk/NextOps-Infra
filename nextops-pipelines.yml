@@ -2,24 +2,24 @@ trigger: none
 
 pool: Default
 
-variables:
+#variables:
   #terraformVersion: '1.17.3'
   #workingDir: '$(System.DefaultWorkingDirectory)/parent'
 
 stages:
-  - stage: "Application Deployment"
+  - stage: Application
     jobs:
       - job: 
-        displayName: 'Application Deploymet'
+        displayName: Application
         steps: 
          - task: TerraformInstaller@1
            inputs:
              terraformVersion: 'latest'
-           displayName: 'Installing terraform in Application'
+           displayName: Installing
   - stage:
     jobs:
       - job: 
-        displayName: 'Terraform Init'
+        displayName: Terraform_Init
       - job: 
         displayName: 
         steps:
@@ -33,6 +33,14 @@ stages:
               backendAzureRmStorageAccountName: 'nextopinfra'
               backendAzureRmContainerName: 'nextops-container'
               backendAzureRmKey: 'terraform.tfstate'
+          - task: DownloadPipelineArtifact@2
+            inputs:
+              buildType: 'current'
+              artifactName: 'infra'
+              targetPath: '$(Pipeline.Workspace)/parent'
+
+                
+             
           
           
 
