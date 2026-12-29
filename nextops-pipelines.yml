@@ -16,7 +16,7 @@ stages:
            inputs:
              terraformVersion: 'latest'
            displayName: Installing_terraform
-  - stage:
+  - stage: 'Terraform_init'
     jobs:
       - job: 
         displayName: Terraform_Init
