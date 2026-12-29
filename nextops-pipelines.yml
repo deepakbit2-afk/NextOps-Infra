@@ -1,0 +1,12 @@
+trigger: none
+
+pool: Default
+stages:
+  - stage: "Application Deployment"
+    jobs:
+      - job: 
+        displayName: 'Application Deploymet'
+        steps: 
+         
+ 
+ 
