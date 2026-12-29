@@ -1,81 +1,24 @@
 trigger: none
 
-pool: Default
+pool:
+  name: Default
 
-#variables:
-  #terraformVersion: '1.17.3'
-  #workingDir: '$(System.DefaultWorkingDirectory)/parent'
+resources:
+  pipelines:
+    - pipeline: TerraformCI
+      source: 'Infra-Multi-Stage-Project'
+      trigger: none
 
 stages:
-  - stage: 'Application_Installing'
-    jobs:
-      - job: 
-        displayName: Application
-        steps: 
-         - task: TerraformInstaller@1
-           inputs:
-             terraformVersion: 'latest'
-           displayName: Installing_terraform
-  - stage: 'Terraform_init'
-    jobs:
-      - job: 
-        displayName: Terraform_Init
-      - job: 
-        displayName: 
-        steps:
-          - task: TerraformTask@5
-            inputs:
-              provider: 'azurerm'
-              command: 'init'
-              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
-              backendServiceArm: 'sc_nextops_infra'
-              backendAzureRmResourceGroupName: 'rg_nextops_infra'
-              backendAzureRmStorageAccountName: 'nextopinfra'
-              backendAzureRmContainerName: 'nextops-container'
-              backendAzureRmKey: 'terraform.tfstate'
-        
   - stage: Download
-    displayName: 'Download the artifact'
-    jobs: 
-     - job: 
-       steps: 
-        - task: DownloadPipelineArtifact@2
-          inputs:
-            buildType: 'specific'
-            project: '125aa678-38b5-4b8b-8555-c72c26560183'
-            definition: '3'
-            buildVersionToDownload: 'specific'
-            pipelineId: '20261229.1'
-            artifactName: 'terraform-plan'
-            targetPath: '$(Pipeline.Workspace)'
-        - powershell: |
-            Write-Host "Download Path: $(Pipeline.Workspace)"
-            Get-ChildItem "$(Pipeline.Workspace)"
-            displayName: 'Verify Downloaded Files'     
- 
+    displayName: 'Download Terraform Artifact'
+    jobs:
+      - job: DownloadArtifact
+        steps:
 
-     
-    
-        
-          
+          - download: TerraformCI
+            artifact: terraform-plan
 
-                
-             
-          
-          
-
-    
-
-
-            
-        
-
-
-
-
-
-
-
-
- 
- 
+          - powershell: |
+              Get-ChildItem "$(Pipeline.Workspace)/TerraformCI/terraform-plan"
+            displayName: 'Verify Downloaded Files'
