@@ -36,8 +36,8 @@ stages:
           - task: DownloadPipelineArtifact@2
             inputs:
               buildType: 'current'
-              artifactName: 'infra'
-              targetPath: '$(Pipeline.Workspace)/parent'
+              targetPath: '$(Pipeline.Workspace)'
+          
         
           
 
