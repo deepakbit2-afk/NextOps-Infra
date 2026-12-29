@@ -1,12 +1,53 @@
 trigger: none
 
 pool: Default
+
+variables:
+  #terraformVersion: '1.17.3'
+  #workingDir: '$(System.DefaultWorkingDirectory)/parent'
+
 stages:
   - stage: "Application Deployment"
     jobs:
       - job: 
         displayName: 'Application Deploymet'
         steps: 
-         
+         - task: TerraformInstaller@1
+           inputs:
+             terraformVersion: 'latest'
+           displayName: 'Installing terraform in Application'
+  - stage:
+    jobs:
+      - job: 
+        displayName: 'Terraform Init'
+      - job: 
+        displayName: 
+        steps:
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(System.DefaultWorkingDirectory)/parent'
+              backendServiceArm: 'sc_nextops_infra'
+              backendAzureRmResourceGroupName: 'rg_nextops_infra'
+              backendAzureRmStorageAccountName: 'nextopinfra'
+              backendAzureRmContainerName: 'nextops-container'
+              backendAzureRmKey: 'terraform.tfstate'
+          
+          
+
+    
+
+
+            
+        
+
+
+
+
+
+
+
+
  
  
