@@ -7,7 +7,7 @@ pool: Default
   #workingDir: '$(System.DefaultWorkingDirectory)/parent'
 
 stages:
-  - stage: 'Application'
+  - stage: 'Application_Installing'
     jobs:
       - job: 
         displayName: Application
