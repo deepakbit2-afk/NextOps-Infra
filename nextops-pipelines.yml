@@ -7,7 +7,7 @@ resources:
   pipelines:
     - pipeline: TerraformCI
       project: 'Infra-Multi-Stage-Project'
-      source: 'Infra-Multi-Stage-Project (12)'
+      source: 'Infra-Multi-Stage-Project (15)'
       trigger: none
 
 stages:
